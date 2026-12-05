@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星梦消消乐 · 动漫奇幻三消乐园</title>
+  <link rel="stylesheet" href="css/style.css?v=2" />
+</head>
+<body>
+  <!-- Background & Floating Sakura Petals -->
+  <div class="bg-backdrop" aria-hidden="true"></div>
+  <div class="petals-layer" id="petals-layer" aria-hidden="true"></div>
+
+  <!-- ================= MAP / HOME SCREEN ================= -->
+  <main id="screen-map" class="screen screen-active">
+    <div class="map-shell">
+      <header class="hero-header">
+        <div class="hero-mascot-wrap">
+          <img src="assets/mascot_girl.png" alt="星梦小精灵" class="hero-mascot" />
+          <div class="hero-bubble" id="map-mascot-bubble">欢迎来到星梦消消乐！选一关开始冒险吧～</div>
+        </div>
+        <div class="hero-title-block">
+          <div class="hero-badge">✨ 动漫萌宠益智三消 ✨</div>
+          <h1 class="game-logo">星梦消消乐</h1>
+          <p class="hero-subtitle">连线可爱动漫小动物，释放彩虹与星光魔法！</p>
+          <div class="hero-actions">
+            <button id="btn-play-current" class="candy-btn candy-btn-pink candy-btn-lg">
+              ▶ 开始冒险（第 <span id="current-level-num">1</span> 关）
+            </button>
+            <button id="btn-play-endless" class="candy-btn candy-btn-sky">
+              ☁️ 无尽轻松模式
+            </button>
+            <button id="btn-open-guide-map" class="candy-btn candy-btn-amber">
+              📖 魔法图鉴
+            </button>
+          </div>
+          <div class="hero-stats-row">
+            <span class="stat-pill">⭐ 已获星星：<strong id="total-stars">0</strong> / 30</span>
+            <span class="stat-pill">🏆 无尽最高分：<strong id="endless-best">0</strong></span>
+            <button id="btn-unlock-all" class="mini-pill-btn" title="切换是否自由体验所有关卡">🔓 自由选关：关</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="level-map-card" aria-label="关卡地图">
+        <div class="level-map-head">
+          <h2>🗺️ 星梦冒险岛（共 10 关）</h2>
+          <div class="map-sound-tools">
+            <button class="icon-btn btn-bgm-toggle" title="开关背景音乐">🎵 音乐：关</button>
+            <button class="icon-btn btn-mute-toggle" title="开关音效">🔊 音效：开</button>
+          </div>
+        </div>
+        <div class="level-grid" id="level-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= GAMEPLAY SCREEN ================= -->
+  <section id="screen-game" class="screen" aria-label="游戏界面">
+    <div class="game-shell">
+      <!-- Top Navigation Bar -->
+      <header class="game-topbar">
+        <div class="topbar-left">
+          <button id="btn-back-map" class="candy-btn candy-btn-white candy-btn-sm">🏠 地图</button>
+          <div class="level-pill" id="hud-level-title">第 1 关 · 阳光草地</div>
+        </div>
+        <div class="topbar-right">
+          <button id="btn-open-guide-game" class="icon-btn" title="查看玩法与特效说明">📖 玩法</button>
+          <button id="btn-restart-level" class="icon-btn" title="重新开始本关">🔄 重玩</button>
+          <button class="icon-btn btn-bgm-toggle" title="开关背景音乐">🎵</button>
+          <button class="icon-btn btn-mute-toggle" title="开关音效">🔊</button>
+        </div>
+      </header>
+
+      <div class="game-main-layout">
+        <!-- Left/Top HUD Column -->
+        <aside class="hud-panel">
+          <!-- Moves & Score Card -->
+          <div class="hud-top-cards">
+            <div class="moves-badge" id="moves-badge">
+              <div class="moves-label">剩余步数</div>
+              <div class="moves-value" id="hud-moves">18</div>
+            </div>
+
+            <div class="score-card">
+              <div class="score-row">
+                <span class="score-label">当前分数</span>
+                <span class="score-value" id="hud-score">0</span>
+              </div>
+              <div class="star-bar-wrap">
+                <div class="star-bar-track">
+                  <div class="star-bar-fill" id="star-bar-fill"></div>
+                </div>
+                <div class="star-markers" id="star-markers">
+                  <span class="star-mark" data-star="1">★</span>
+                  <span class="star-mark" data-star="2">★</span>
+                  <span class="star-mark" data-star="3">★</span>
+                </div>
+              </div>
+              <div class="star-target-hint" id="hud-star-hint">1星目标 1200</div>
+            </div>
+          </div>
+
+          <!-- Goals Card -->
+          <div class="goals-card">
+            <div class="card-heading">🎯 本关目标</div>
+            <div class="goals-list" id="hud-goals"></div>
+          </div>
+
+          <!-- Mascot Cheer Box -->
+          <div class="mascot-hud-card">
+            <img src="assets/mascot_girl.png" alt="星梦小精灵" class="mascot-hud-img" id="hud-mascot-img" />
+            <div class="mascot-hud-bubble" id="hud-mascot-text">滑动或点击交换相邻小动物，3个连成一线就能消除哦！</div>
+          </div>
+        </aside>
+
+        <!-- Center Board Stage -->
+        <div class="board-column">
+          <div class="board-frame" id="board-frame">
+            <div class="board-stage" id="board-stage">
+              <div class="board-layer board-slots" id="board-slots"></div>
+              <div class="board-layer board-ice" id="board-ice"></div>
+              <div class="board-layer board-tiles" id="board-tiles"></div>
+              <canvas class="board-fx-canvas" id="fx-canvas"></canvas>
+              <div class="board-layer float-layer" id="float-layer"></div>
+            </div>
+            <div class="hammer-banner" id="hammer-banner" hidden>
+              🔨 魔法小锤已举起！请点击任意一个小动物敲碎它（再点小锤取消）
+            </div>
+          </div>
+
+          <!-- Bottom Free Props Bar -->
+          <div class="props-bar">
+            <button id="prop-hammer" class="prop-btn">
+              <span class="prop-icon">🔨</span>
+              <span class="prop-name">魔法小锤</span>
+              <span class="prop-count" id="prop-hammer-count">2</span>
+            </button>
+            <button id="prop-shuffle" class="prop-btn">
+              <span class="prop-icon">🔀</span>
+              <span class="prop-name">旋风洗牌</span>
+              <span class="prop-count" id="prop-shuffle-count">2</span>
+            </button>
+            <button id="prop-moves" class="prop-btn">
+              <span class="prop-icon">💖</span>
+              <span class="prop-name">加5步</span>
+              <span class="prop-count" id="prop-moves-count">1</span>
+            </button>
+            <button id="prop-hint" class="prop-btn prop-btn-hint">
+              <span class="prop-icon">💡</span>
+              <span class="prop-name">找一找</span>
+              <span class="prop-count">免费</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT MODAL (WIN / LOSE) ================= -->
+  <div class="modal-backdrop" id="modal-result" hidden>
+    <div class="modal-card result-card">
+      <img src="assets/mascot_girl.png" alt="星梦小精灵" class="modal-mascot" />
+      <div class="result-ribbon" id="result-title">🎉 闯关成功！</div>
+      <div class="result-stars" id="result-stars">
+        <span class="r-star">★</span>
+        <span class="r-star">★</span>
+        <span class="r-star">★</span>
+      </div>
+      <div class="result-score-box">
+        <div>本关得分</div>
+        <strong id="result-score">0</strong>
+      </div>
+      <p class="result-desc" id="result-desc">你真是消消乐小天才！</p>
+      <div class="modal-actions" id="result-actions"></div>
+    </div>
+  </div>
+
+  <!-- ================= GUIDE / MAGIC BOOK MODAL ================= -->
+  <div class="modal-backdrop" id="modal-guide" hidden>
+    <div class="modal-card guide-card">
+      <div class="modal-header">
+        <h2>📖 星梦魔法图鉴</h2>
+        <button id="btn-close-guide" class="close-circle-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="guide-body">
+        <div class="guide-section">
+          <h3>🐾 六位动漫小伙伴</h3>
+          <div class="guide-animals" id="guide-animals"></div>
+        </div>
+        <div class="guide-section">
+          <h3>✨ 经典特效合成秘籍</h3>
+          <div class="guide-rules-grid">
+            <div class="rule-item">
+              <div class="rule-badge badge-stripe">4连</div>
+              <div>
+                <strong>条纹光束特效</strong>
+                <p>4个相同动物排成一排，消除时发射炫酷光束，清空整行或整列！</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <div class="rule-badge badge-bomb">L/T型</div>
+              <div>
+                <strong>魔法炸弹特效</strong>
+                <p>横竖交叉连消 5 个，变身星光炸弹，炸开周围 3×3 范围！</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <div class="rule-badge badge-rainbow">5连</div>
+              <div>
+                <strong>彩虹星灵（魔力鸟）</strong>
+                <p>5个排成直线召唤彩虹星灵！和任意小动物交换，全屏消除该动物！</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <div class="rule-badge badge-combo">合体</div>
+              <div>
+                <strong>超级特效组合技</strong>
+                <p>两个特效紧挨着交换：光束+光束=十字大消除；光束+炸弹=3行3列巨型光束；彩虹+特效=全屏变特效连环爆！</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-guide-ok" class="candy-btn candy-btn-pink">我知道啦，去玩咯！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= KID EYE-CARE TOAST ================= -->
+  <div class="eyecare-toast" id="eyecare-toast" hidden>
+    <span>👀 已经玩了 15 分钟啦！让小眼睛看看窗外绿色风景休息 20 秒吧～</span>
+    <button id="btn-dismiss-eyecare" class="eyecare-btn">好的！</button>
+  </div>
+
+  <!-- Classic defer scripts so game runs seamlessly on both http:// and file:// -->
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
