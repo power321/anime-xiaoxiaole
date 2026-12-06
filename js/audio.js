@@ -2,22 +2,15 @@
   'use strict';
 
   const XM = (global.XingMeng = global.XingMeng || {});
+  const BGM_SRC = 'sound/882690__josefpres__piano-loops-008-efect-3-octave-long-loop-120-bpm.wav';
 
   class SoundEngine {
     constructor() {
       this.ctx = null;
       this.muted = false;
       this.bgmEnabled = false;
-      this.bgmTimer = null;
-      this.bgmStep = 0;
+      this.bgmAudio = null;
 
-      // Cheerful anime pentatonic melody (C major music-box vibe)
-      this.melody = [
-        523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 587.33,
-        523.25, 587.33, 659.25, 783.99, 659.25, 0, 587.33, 0,
-        659.25, 783.99, 880.0, 1046.5, 1174.66, 1046.5, 880.0, 783.99,
-        659.25, 783.99, 587.33, 659.25, 523.25, 0, 0, 0,
-      ];
       // Rising combo pentatonic scale (iconic Anipop feeling!)
       this.comboNotes = [
         523.25, 587.33, 659.25, 783.99, 880.0,
@@ -59,25 +52,29 @@
       return this.bgmEnabled;
     }
 
+    _ensureBgmAudio() {
+      if (!this.bgmAudio && typeof Audio !== 'undefined') {
+        const audio = new Audio(BGM_SRC);
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = 0.38;
+        this.bgmAudio = audio;
+      }
+      return this.bgmAudio;
+    }
+
     startBgm() {
-      if (this.bgmTimer || this.muted || !this.bgmEnabled) return;
-      this.bgmTimer = setInterval(() => {
-        if (this.muted || !this.bgmEnabled) return;
-        const ctx = this.ensureContext();
-        if (!ctx) return;
-        const freq = this.melody[this.bgmStep % this.melody.length];
-        this.bgmStep++;
-        if (freq > 0) {
-          this._playTone(ctx, freq, 'sine', 0.045, 0.28, 0.01);
-          this._playTone(ctx, freq * 2, 'triangle', 0.015, 0.16, 0.01);
-        }
-      }, 340);
+      if (this.muted || !this.bgmEnabled) return;
+      const audio = this._ensureBgmAudio();
+      if (!audio) return;
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      }
     }
 
     stopBgm() {
-      if (this.bgmTimer) {
-        clearInterval(this.bgmTimer);
-        this.bgmTimer = null;
+      if (this.bgmAudio && !this.bgmAudio.paused) {
+        this.bgmAudio.pause();
       }
     }
 
